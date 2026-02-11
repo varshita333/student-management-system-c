@@ -8,7 +8,7 @@ struct Student {
     float marks;
 };
 
-// Function to add student
+// Add student
 void addStudent() {
     FILE *fp = fopen("students.txt", "a");
     struct Student s;
@@ -28,10 +28,15 @@ void addStudent() {
     printf("Student added successfully!\n");
 }
 
-// Function to display students
+// Display students
 void displayStudents() {
     FILE *fp = fopen("students.txt", "r");
     struct Student s;
+
+    if(fp == NULL) {
+        printf("No records found.\n");
+        return;
+    }
 
     printf("\nStudent Records:\n");
 
@@ -42,7 +47,7 @@ void displayStudents() {
     fclose(fp);
 }
 
-// Function to search student
+// Search student
 void searchStudent() {
     FILE *fp = fopen("students.txt", "r");
     struct Student s;
@@ -65,7 +70,38 @@ void searchStudent() {
     fclose(fp);
 }
 
-// Main function
+// Delete student
+void deleteStudent() {
+    FILE *fp = fopen("students.txt", "r");
+    FILE *temp = fopen("temp.txt", "w");
+
+    struct Student s;
+    int deleteId, found = 0;
+
+    printf("Enter Student ID to delete: ");
+    scanf("%d", &deleteId);
+
+    while(fscanf(fp, "%d %s %f", &s.id, s.name, &s.marks) != EOF) {
+        if(s.id == deleteId) {
+            found = 1;
+        } else {
+            fprintf(temp, "%d %s %.2f\n", s.id, s.name, s.marks);
+        }
+    }
+
+    fclose(fp);
+    fclose(temp);
+
+    remove("students.txt");
+    rename("temp.txt", "students.txt");
+
+    if(found)
+        printf("Student deleted successfully!\n");
+    else
+        printf("Student not found.\n");
+}
+
+// Main menu
 int main() {
     int choice;
 
@@ -74,7 +110,8 @@ int main() {
         printf("1. Add Student\n");
         printf("2. Display Students\n");
         printf("3. Search Student\n");
-        printf("4. Exit\n");
+        printf("4. Delete Student\n");
+        printf("5. Exit\n");
 
         printf("Enter your choice: ");
         scanf("%d", &choice);
@@ -93,6 +130,10 @@ int main() {
                 break;
 
             case 4:
+                deleteStudent();
+                break;
+
+            case 5:
                 exit(0);
 
             default:
@@ -102,4 +143,3 @@ int main() {
 
     return 0;
 }
-
